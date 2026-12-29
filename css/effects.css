@@ -1,0 +1,47 @@
+/* ==========================================================
+   動きの設定(ボタンを選んだとき、画面を開いたとき)
+   色は theme.css、形と配置は layout.css にある。
+   ========================================================== */
+
+/* --- 始動技ボタン: 選ぶとペイントが左から右へ走る --- */
+.tile-paint {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tile[aria-pressed="true"] .tile-paint { clip-path: inset(0); }
+
+/* 選択中は影を下だけにして、ペイントを見せる */
+.tile[aria-pressed="true"] .tile-shade { background: linear-gradient(180deg, transparent 42%, rgba(5, 5, 13, 0.92) 78%); }
+
+/* 選択中に下へ出る線 */
+.tile::after { background: transparent; }
+.tile[aria-pressed="true"]::after { background: var(--accent); }
+
+/* --- 並び替えボタン: 選ぶと下線が付く --- */
+.sort-button {
+  color: var(--text-sub);
+  border-bottom-color: transparent;
+}
+.sort-button[aria-pressed="true"] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+/* --- マウスを乗せたとき(PCのみ) --- */
+@media (hover: hover) {
+  .tile:hover .tile-shade { opacity: 0.55; }
+  .sort-button:hover { color: var(--text); }
+}
+
+/* --- 画面を開いたとき、カードが出るとき --- */
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes slam { from { transform: translateX(-40px) skewX(-14deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.title-paint { animation: wipe 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.title-name  { animation: slam 0.35s 0.25s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+.card        { animation: slam 0.28s cubic-bezier(0.2, 0.9, 0.3, 1); }
+
+/* 端末で「視差効果を減らす」を設定しているときは動かさない */
+@media (prefers-reduced-motion: reduce) {
+  .title-paint, .title-name, .card { animation: none; }
+  .tile-paint { transition: none; }
+}

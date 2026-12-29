@@ -5,16 +5,16 @@ import { createNotation, describeStep, eraseLastUnit, starterName, starterOf } f
 
 const $ = (id) => document.getElementById(id);
 
-// 入力ボタン。[表示, 入力される文字]。文字が同じなら1つだけ書く。null は空き。
+// 入力ボタン。押すと、書いてある文字がそのまま入る。
 const PADS = {
   classic: [
     '↖', '↑', '↗', 'LP', 'MP', 'HP', 'ディレイ',
-    '←', ['J', 'ジャンプ'], '→', 'LK', 'MK', 'HK', 'DR',
+    '←', 'J', '→', 'LK', 'MK', 'HK', 'DR',
     '↙', '↓', '↘', 'PP', 'KK', 'DI', 'CR',
   ],
   modern: [
     '↖', '↑', '↗', '弱', '中', '強', 'ディレイ',
-    '←', ['J', 'ジャンプ'], '→', 'SP', 'AUTO', '+', 'DR',
+    '←', 'J', '→', 'SP', 'AUTO', '+', 'DR',
     '↙', '↓', '↘', 'SA', '投げ', 'DI', 'CR',
   ],
 };
@@ -102,13 +102,11 @@ export function createEntryForm({ character, onSave, onClose }) {
   }
 
   function renderPad() {
-    $('step-pad').replaceChildren(...PADS[control].map((entry) => {
-      const [label, text] = Array.isArray(entry) ? entry : [entry, entry];
+    $('step-pad').replaceChildren(...PADS[control].map((label) => {
       const button = el('button', label.length > 2 ? 'key key-long' : 'key', label);
       button.type = 'button';
-      if (text !== label) button.setAttribute('aria-label', text);
       button.addEventListener('click', () => {
-        input.value += text;
+        input.value += label;
         renderHint();
       });
       return button;

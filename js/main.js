@@ -3,7 +3,9 @@ import character from './characters/terry.js';
 import { createCard } from './card.js';
 import { NO_FILTER, filterCombos, sortCombos } from './filter.js';
 import { HITS, POSITIONS, SORTS } from './labels.js';
-import { loadCombos } from './store.js';
+import { createEntryForm } from './entry-form.js';
+import { starterName, starterOf } from './notation.js';
+import { addSamples, deleteCombo, loadCombos, onOutsideChange, saveCombo } from './store.js';
 
 const $ = (id) => document.getElementById(id);
 const state = { combos: [], filter: { ...NO_FILTER }, sort: 'damage' };
@@ -29,13 +31,15 @@ function createTile(starter, label) {
   return tile;
 }
 
-// 始動技のボタンは、登録済みのコンボにあるものだけを、技の一覧の順に並べる
-function createTiles() {
-  const used = new Set(state.combos.map((c) => c.starter));
-  const known = Object.keys(character.moves).filter((key) => used.has(key));
-  $('starters').replaceChildren(
-    createTile('', 'すべて'),
-    ...known.map((key) => createTile(key, character.moves[key].name)));
+// 始動技のボタンは、登録済みのコンボにあるものだけを、技の一覧の順に並べる。一覧にない動作は最後。
+function updateTiles() {
+  const used = new Set(state.combos.map((c) => starterOf(c.steps)));
+  const known = Object.keys(character.moves).filter((key) => used.delete(key));
+  const starters = ['', ...known, ...used];
+  if (!starters.includes(state.filter.starter)) state.filter.starter = '';
+  const shown = [...$('starters').children].map((tile) => tile.dataset.starter);
+  if (JSON.stringify(shown) === JSON.stringify(starters)) return;
+  $('starters').replaceChildren(...starters.map((s) => createTile(s, s ? starterName(s, character) : 'すべて')));
 }
 
 function createSortButtons() {
@@ -64,11 +68,15 @@ function setUpFilters() {
     });
   }
   $('reset').addEventListener('click', () => {
-    state.filter = { ...NO_FILTER };
-    for (const select of Object.values(SELECTS)) select.value = '';
+    clearFilter();
     render();
     document.querySelector('.tile').focus();
   });
+}
+
+function clearFilter() {
+  state.filter = { ...NO_FILTER };
+  for (const select of Object.values(SELECTS)) select.value = '';
 }
 
 function render() {
@@ -80,13 +88,87 @@ function render() {
   }
   const combos = sortCombos(filterCombos(state.combos, state.filter), state.sort);
   $('count').textContent = `${combos.length}件`;
-  $('empty').hidden = combos.length > 0;
-  $('cards').replaceChildren(...combos.map((combo) => createCard(combo, character)));
+  $('first-use').hidden = state.combos.length > 0;
+  $('empty').hidden = combos.length > 0 || state.combos.length === 0;
+  $('cards').replaceChildren(...combos.map((combo) => createCard(combo, character, actions)));
 }
 
+// 保存先から読み直して、始動技のボタンと一覧の両方を更新する
+async function reload() {
+  state.combos = (await loadCombos()).filter((c) => c.character === character.id);
+  updateTiles();
+  render();
+}
+
+// 画面の下に出すお知らせ。undo を渡すと「元に戻す」ボタンが付く
+let toastTimer;
+function toast(message, undo) {
+  clearTimeout(toastTimer);
+  $('toast-message').textContent = message;
+  $('toast-undo').hidden = !undo;
+  $('toast-undo').onclick = () => { $('toast').hidden = true; undo(); };
+  $('toast').hidden = false;
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 8000);
+}
+
+// 保存に失敗したら、理由をお知らせに出す
+async function change(work) {
+  try {
+    await work();
+    await reload();
+    return true;
+  } catch (error) {
+    toast(error.message);
+    return false;
+  }
+}
+
+function openEntry() {
+  $('entry').classList.add('open');
+  $('open-entry').hidden = true;
+  $('entry').scrollIntoView({ block: 'start' });
+}
+function closeEntry() {
+  $('entry').classList.remove('open');
+  $('open-entry').hidden = false;
+}
+
+const actions = {
+  edit(combo) {
+    form.edit(combo);
+    openEntry();
+    $('entry-title').focus({ preventScroll: true });
+  },
+  async remove(combo) {
+    if (!await change(() => deleteCombo(combo.id))) return;
+    form.forget(combo.id);
+    toast('コンボを削除しました。', () => change(() => saveCombo(combo)));
+  },
+  async toggleFavorite(combo) {
+    await change(() => saveCombo({ ...combo, favorite: !combo.favorite }));
+    // 並びが変わっても、押したボタンを選んだままにする
+    document.querySelector(`.card[data-id="${CSS.escape(combo.id)}"] .favorite`)?.focus({ preventScroll: true });
+  },
+};
+
+const form = createEntryForm({
+  character,
+  onClose: closeEntry,
+  async onSave(combo, isEdit) {
+    await saveCombo(combo);
+    await reload();
+    // 絞り込みで隠れるときは解除して、保存した結果が見えるようにする
+    if (!filterCombos([combo], state.filter).length) { clearFilter(); render(); }
+    closeEntry();
+    toast(isEdit ? '変更を保存しました。' : 'コンボを登録しました。');
+    document.querySelector(`.card[data-id="${CSS.escape(combo.id)}"]`)?.scrollIntoView({ block: 'nearest' });
+  },
+});
+
 $('character-name').textContent = character.title;
-state.combos = (await loadCombos()).filter((c) => c.character === character.id);
-createTiles();
 createSortButtons();
 setUpFilters();
-render();
+$('open-entry').addEventListener('click', () => { openEntry(); $('step-input').focus({ preventScroll: true }); });
+$('add-samples').addEventListener('click', () => change(addSamples));
+onOutsideChange(() => change(async () => {}));
+await change(async () => {});   // 最初の読み込み

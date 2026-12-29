@@ -27,10 +27,20 @@
   border-bottom-color: var(--accent);
 }
 
+/* --- お気に入りの星と、クラシック/モダンの切り替え --- */
+.favorite { color: var(--text-sub); }
+.favorite[aria-pressed="true"] { color: var(--accent); }
+.favorite[aria-pressed="true"] .icon { fill: currentColor; }
+.control-button { background: var(--field-bg); color: var(--text); }
+.control-button[aria-pressed="true"] { background: var(--button-bg); color: var(--button-text); }
+
+/* --- 入力ボタンを押している間 --- */
+.key:active, .suggestion:active { background: var(--accent); color: var(--button-text); }
+
 /* --- マウスを乗せたとき(PCのみ) --- */
 @media (hover: hover) {
   .tile:hover .tile-shade { opacity: 0.55; }
-  .sort-button:hover { color: var(--text); }
+  .sort-button:hover, .text-button:hover { color: var(--text); }
 }
 
 /* --- 画面を開いたとき、カードが出るとき --- */

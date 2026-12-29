@@ -75,14 +75,14 @@ a { color: inherit; }
 .tile-label { position: relative; font-size: 15px; font-weight: 900; line-height: 1.2; white-space: nowrap; }
 
 /* --- 絞り込みと並び替え --- */
-.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; margin-top: 14px; }
+.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; margin-top: 16px; }
 .filter { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 13px; font-weight: 700; color: var(--text-sub); }
 .filter select {
   width: 100%; height: 44px; padding: 0 10px; border: 0; border-radius: 0;
   background: var(--field-bg); color: var(--text); font-size: 16px; font-weight: 700;
 }
 .filter option { background: var(--field-bg); color: var(--text); }
-.filter select, .button { clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+.filter select, .button, .field :is(input, select), #step-input, .add-button, .control-button { clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
 .list-head { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; }
 .count { font-size: 14px; font-weight: 700; white-space: nowrap; }
 .sorts { display: flex; gap: 4px; }
@@ -117,6 +117,25 @@ a { color: inherit; }
 .card-foot a { padding: 2px 0; }
 .memo { flex-basis: 100%; }
 
+/* 編集・削除など、文字だけのボタン */
+.text-button {
+  min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: var(--text-sub);
+  font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+}
+.card-actions { margin: -8px -10px -8px auto; }
+.card-foot { align-items: center; }
+
+.icon { display: block; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.favorite { width: 44px; height: 44px; margin: 0 -8px 0 auto; padding: 9px; border: 0; background: transparent; flex: none; }
+
+/* --- 画面の下に出るお知らせ --- */
+.toast {
+  position: fixed; left: 50%; bottom: 20px; z-index: 10; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100% - 32px); min-height: 48px; padding: 0 16px;
+  background: var(--button-bg); color: var(--button-text); font-size: 15px; font-weight: 700;
+}
+.toast .text-button { color: inherit; flex: none; }
+
 /* --- 該当なし・お知らせ --- */
 .empty {
   background: var(--field-bg); padding: 24px;
@@ -127,6 +146,10 @@ a { color: inherit; }
 .button { height: 44px; padding: 0 20px; border: 0; background: var(--button-bg); color: var(--button-text); font-weight: 900; }
 .notice { margin: 20px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-weak); }
 
+@media (max-width: 899px) {
+  .page { overflow-x: clip; }   /* ペイントが画面の右へはみ出さないようにする */
+}
+
 /* --- PC・横向きiPad --- */
 @media (min-width: 900px) {
   .page { padding: 32px 24px 48px; }
@@ -135,11 +158,11 @@ a { color: inherit; }
   .title-paint { left: -70px; top: -12px; width: 640px; height: 185px; }
   .title-name { top: 6px; font-size: 136px; letter-spacing: 2px; }
   .tiles { flex: 1; min-width: 0; flex-wrap: wrap; row-gap: 8px; margin: 0; padding: 0 10px 0 0; overflow: visible; }
-  .tile { min-width: 140px; height: 72px; }
+  .tile { min-width: 140px; max-width: 220px; height: 72px; }
   .tile-label { font-size: 17px; }
 
-  .toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-top: 28px; }
-  .filters { flex: 0 1 720px; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0; }
+  .toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 32px; flex-wrap: wrap; }
+  .filters { flex: 1 1 520px; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0; }
   .list-head { gap: 24px; margin: 0; }
   .cards { margin-top: 16px; gap: 16px; }
 

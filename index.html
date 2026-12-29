@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>スト6 コンボメモ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4c22a8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@800&family=Squada+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/effects.css">
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="title">
+        <img class="title-paint" src="img/paint-title.webp" alt="">
+        <h1 class="title-name" id="character-name">TERRY</h1>
+      </div>
+      <div class="tiles" id="starters" role="group" aria-label="始動技"></div>
+    </header>
+
+    <main>
+      <div class="toolbar">
+        <div class="filters">
+          <label class="filter">位置
+            <select id="filter-position"><option value="">すべて</option></select>
+          </label>
+          <label class="filter">ヒット状況
+            <select id="filter-hit"><option value="">すべて</option></select>
+          </label>
+          <label class="filter">Dゲージ消費
+            <select id="filter-drive">
+              <option value="">指定なし</option>
+              <option value="0">使わない</option>
+              <option value="1">1本以内</option>
+              <option value="2">2本以内</option>
+              <option value="3">3本以内</option>
+              <option value="4">4本以内</option>
+              <option value="5">5本以内</option>
+            </select>
+          </label>
+          <label class="filter">SAゲージ消費
+            <select id="filter-sa">
+              <option value="">指定なし</option>
+              <option value="0">使わない</option>
+              <option value="1">1本以内</option>
+              <option value="2">2本以内</option>
+            </select>
+          </label>
+        </div>
+        <div class="list-head">
+          <span class="count" id="count" role="status"></span>
+          <div class="sorts" id="sorts" role="group" aria-label="並び替え"></div>
+        </div>
+      </div>
+
+      <section class="cards" id="cards" aria-label="コンボ一覧"></section>
+      <div class="empty" id="empty" hidden>
+        <p>条件に合うコンボがありません。</p>
+        <button class="button" id="reset" type="button">絞り込みを解除</button>
+      </div>
+
+      <p class="notice">表示しているのは動作確認用の見本です。手順とダメージは各カードの出典の記載、習得度は仮の値です。</p>
+    </main>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

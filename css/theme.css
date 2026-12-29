@@ -1,0 +1,45 @@
+/* ==========================================================
+   色・書体・背景の設定
+   見た目の色を変えるときは、このファイルだけを編集する。
+   ========================================================== */
+:root {
+  /* 背景 */
+  --bg-base: #05050d;        /* 一番下の地の色 */
+  --bg-left: #7a1296;        /* 背景グラデーションの左 */
+  --bg-center: #4c22a8;      /* 〃 中央 */
+  --bg-right: #134ca6;       /* 〃 右 */
+  --bg-lines-opacity: 0.6;   /* 背景の線の濃さ。0で消える */
+  --bg-height: 1000px;       /* 背景の色が続く高さ */
+
+  /* 文字 */
+  --text: #ffffff;
+  --text-sub: #cfc9f2;       /* 位置・ゲージなどの補足 */
+  --text-weak: #aaa4cc;      /* 習得度・メモなど */
+  --text-command: #b9b2e6;   /* コマンド表記 */
+
+  /* 強調 */
+  --accent: #ffe600;         /* 選択中の線、ディレイ、カウンター */
+  --hit-counter: #ffe600;
+  --hit-punish: #ff9a4d;
+
+  /* カード */
+  --card-bg: #0b0a17;
+  --card-border: #4a3f86;
+  --card-line: #2c2749;      /* 手順の区切り線 */
+  --step-arrow: #8a80c4;     /* PCの手順の間の矢印 */
+
+  /* 選択欄とボタン */
+  --field-bg: #2b2352;
+  --button-bg: #f0f0f0;
+  --button-text: #05050d;
+
+  /* 始動技ボタン(未選択のとき) */
+  --tile-from: #6d6d78;
+  --tile-to: #2a2a33;
+  --tile-paint: url("../img/paint-tile.webp");   /* 選択時に走るペイント */
+
+  /* 書体 */
+  --font-body: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  --font-title: "Squada One", var(--font-body);
+  --font-number: "Saira Extra Condensed", var(--font-body);
+}

@@ -57,6 +57,7 @@
 
 @media (min-width: 900px) and (max-width: 1199px) {
   .open-entry { width: auto; padding: 0 28px; margin-bottom: 14px; }
+  .entry { margin-bottom: 14px; }
 }
 
 @media (min-width: 1200px) {

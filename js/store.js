@@ -1,52 +1,104 @@
-// コンボの保存と読み込み。今はこの端末のブラウザ(localStorage)に保存する。
-// ログインと同期を加えるときは、このファイルの中身を差し替える。
+// コンボの保存と読み込みの窓口。
+// ログイン中は同期先(cloud-store.js)、していないときはこの端末(local-store.js)を使う。
+import { connect } from './cloud-store.js';
 import { sampleCombos } from './data/sample-combos.js';
+import { firebaseConfig } from './firebase-config.js';
+import * as local from './local-store.js';
 
-const KEY = 'sf6-combo-memo:v1';
+const SIGNED_IN_KEY = 'sf6-combo-memo:signed-in';   // 前回ログインしていたかの目印
+let cloud = null;
+let account = null;
 
-function read() {
-  try {
-    const saved = localStorage.getItem(KEY);
-    return saved ? JSON.parse(saved).combos : [];
-  } catch {
-    throw new Error('保存したコンボを読み込めませんでした。ブラウザの設定で、このサイトのデータ保存が止められていないか確認してください。');
-  }
-}
-
-function write(combos) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify({ version: 1, combos }));
-  } catch {
-    throw new Error('保存できませんでした。ブラウザの設定で、このサイトのデータ保存が止められていないか、空き容量があるか確認してください。');
-  }
-}
+const current = () => cloud ?? local;
 
 export async function loadCombos() {
-  return read();
+  return current().list();
 }
 
-// 同じidがあれば上書きし、なければ追加する
 export async function saveCombo(combo) {
-  const combos = read();
-  const index = combos.findIndex((c) => c.id === combo.id);
-  if (index < 0) combos.push(combo);
-  else combos[index] = combo;
-  write(combos);
+  current().save([combo]);
 }
 
 export async function deleteCombo(id) {
-  write(read().filter((c) => c.id !== id));
+  current().remove(id);
 }
 
 export async function addSamples() {
-  const combos = read();
-  const ids = new Set(combos.map((c) => c.id));
-  write([...combos, ...sampleCombos.filter((c) => !ids.has(c.id))]);
+  const ids = new Set(current().list().map((c) => c.id));
+  current().save(sampleCombos.filter((c) => !ids.has(c.id)));
 }
 
-// 別のタブで変更されたときに知らせる
-export function onOutsideChange(callback) {
-  addEventListener('storage', (event) => {
-    if (event.key === KEY || event.key === null) callback();
-  });
+export const signOut = () => account.signOut();
+
+export async function signIn() {
+  try {
+    await account.signIn();
+  } catch (error) {
+    if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(error.code)) return;
+    if (error.code === 'auth/popup-blocked') {
+      throw new Error('ログイン画面を開けませんでした。Chromeの設定で、このサイトのポップアップを許可してください。');
+    }
+    throw new Error(`ログインできませんでした。時間をおいて、もう一度試してください。(${error.code ?? error.message})`);
+  }
+}
+
+function describeError(error) {
+  if (error.code === 'permission-denied') {
+    return 'このGoogleアカウントでは同期できません。登録したアカウントでログインし直してください。';
+  }
+  if (error.code === 'resource-exhausted') return '今日の無料枠を使い切ったため、同期できません。明日もう一度試してください。';
+  return `同期できませんでした。(${error.code ?? error.message})`;
+}
+
+// 同期を始める。
+// onChange: 一覧を読み直すとき / onMessage: 利用者に知らせることがあるとき
+// onStatus: 状態が変わったとき。off, connecting, signed-out, loading, synced, pending, offline, unavailable
+export async function startSync({ onChange, onStatus, onMessage }) {
+  local.onOutsideChange(() => { if (!cloud) onChange(); });
+  if (!firebaseConfig) {
+    onStatus('off');
+    return;
+  }
+
+  onStatus(localStorage.getItem(SIGNED_IN_KEY) ? 'loading' : 'connecting');
+  try {
+    account = await connect(firebaseConfig, (session) => {
+      cloud = session;
+      if (!session) {
+        localStorage.removeItem(SIGNED_IN_KEY);
+        onStatus('signed-out');
+        onChange();
+        return;
+      }
+      localStorage.setItem(SIGNED_IN_KEY, '1');
+      onStatus('loading');
+      onChange();
+      session.watch({
+        onChange,
+        onStatus({ hasPendingWrites, fromCache }) {
+          if (hasPendingWrites) onStatus('pending');
+          else if (!fromCache) onStatus('synced');
+          else onStatus(navigator.onLine ? 'loading' : 'offline');
+        },
+        async onReady() {
+          try {
+            const combos = local.list();
+            if (!combos.length) return;
+            const count = await session.merge(combos);
+            local.archive();
+            if (count) onMessage(`この端末のコンボ${count}件を同期先へ移しました。`);
+          } catch (error) {
+            onMessage(describeError(error));
+          }
+        },
+        onError(error) {
+          onMessage(describeError(error));
+          if (error.code === 'permission-denied') account.signOut();
+        },
+      });
+    });
+  } catch {
+    onStatus('unavailable');
+    onChange();
+  }
 }

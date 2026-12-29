@@ -5,10 +5,10 @@ import { NO_FILTER, filterCombos, sortCombos } from './filter.js';
 import { HITS, POSITIONS, SORTS } from './labels.js';
 import { createEntryForm } from './entry-form.js';
 import { starterName, starterOf } from './notation.js';
-import { addSamples, deleteCombo, loadCombos, onOutsideChange, saveCombo } from './store.js';
+import { addSamples, deleteCombo, loadCombos, saveCombo, signIn, signOut, startSync } from './store.js';
 
 const $ = (id) => document.getElementById(id);
-const state = { combos: [], filter: { ...NO_FILTER }, sort: 'damage' };
+const state = { combos: [], filter: { ...NO_FILTER }, sort: 'damage', sync: 'off' };
 
 // 選択欄(プルダウン)のidと、絞り込み条件の対応
 const SELECTS = { position: $('filter-position'), hit: $('filter-hit'), drive: $('filter-drive'), sa: $('filter-sa') };
@@ -88,7 +88,9 @@ function render() {
   }
   const combos = sortCombos(filterCombos(state.combos, state.filter), state.sort);
   $('count').textContent = `${combos.length}件`;
-  $('first-use').hidden = state.combos.length > 0;
+  const isLoading = state.sync === 'loading';
+  if (isLoading && !combos.length) $('count').textContent = '読み込み中';
+  $('first-use').hidden = isLoading || state.combos.length > 0;
   $('empty').hidden = combos.length > 0 || state.combos.length === 0;
   $('cards').replaceChildren(...combos.map((combo) => createCard(combo, character, actions)));
 }
@@ -133,6 +135,30 @@ function closeEntry() {
   $('open-entry').hidden = false;
 }
 
+// 同期の状態ごとの表示。[状態の文, ボタンの文]
+const SYNC_TEXT = {
+  off: ['', ''],
+  connecting: ['', ''],
+  'signed-out': ['この端末だけに保存中', 'Googleでログイン'],
+  loading: ['読み込み中', ''],
+  synced: ['同期済み', 'ログアウト'],
+  pending: ['送信待ち', 'ログアウト'],
+  offline: ['オフライン', 'ログアウト'],
+  unavailable: ['同期に接続できません', ''],
+};
+
+function showSync(status) {
+  const loadingChanged = (state.sync === 'loading') !== (status === 'loading');
+  state.sync = status;
+  const [text, button] = SYNC_TEXT[status];
+  $('account').hidden = status === 'off';
+  $('sync-status').textContent = text;
+  $('sync-button').textContent = button;
+  $('sync-button').hidden = !button;
+  $('local-notice').hidden = !['off', 'signed-out', 'unavailable'].includes(status);
+  if (loadingChanged) render();   // 一覧は、読み込み中かどうかが変わったときだけ描き直す
+}
+
 const actions = {
   edit(combo) {
     form.edit(combo);
@@ -145,7 +171,7 @@ const actions = {
     toast('コンボを削除しました。', () => change(() => saveCombo(combo)));
   },
   async toggleFavorite(combo) {
-    await change(() => saveCombo({ ...combo, favorite: !combo.favorite }));
+    await change(() => saveCombo({ ...combo, favorite: !combo.favorite, updatedAt: Date.now() }));
     // 並びが変わっても、押したボタンを選んだままにする
     document.querySelector(`.card[data-id="${CSS.escape(combo.id)}"] .favorite`)?.focus({ preventScroll: true });
   },
@@ -170,5 +196,12 @@ createSortButtons();
 setUpFilters();
 $('open-entry').addEventListener('click', () => { openEntry(); $('step-input').focus({ preventScroll: true }); });
 $('add-samples').addEventListener('click', () => change(addSamples));
-onOutsideChange(() => change(async () => {}));
+$('sync-button').addEventListener('click', async () => {
+  try {
+    await (state.sync === 'signed-out' ? signIn() : signOut());
+  } catch (error) {
+    toast(error.message);
+  }
+});
 await change(async () => {});   // 最初の読み込み
+startSync({ onChange: () => change(async () => {}), onStatus: showSync, onMessage: toast });

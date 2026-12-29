@@ -15,6 +15,10 @@
 </head>
 <body>
   <div class="page">
+    <div class="account" id="account" hidden>
+      <span id="sync-status" role="status"></span>
+      <button class="text-button" id="sync-button" type="button" hidden></button>
+    </div>
     <header class="header">
       <div class="title">
         <img class="title-paint" src="img/paint-title.webp" alt="">
@@ -126,7 +130,7 @@
         <button class="button" id="add-samples" type="button">見本12件を読み込む</button>
       </div>
 
-      <p class="notice">登録したコンボは、この端末のこのブラウザだけに保存されます。</p>
+      <p class="notice" id="local-notice">登録したコンボは、この端末のこのブラウザだけに保存されます。</p>
       </div>
     </main>
   </div>

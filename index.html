@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@800&family=Squada+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/entry.css">
   <link rel="stylesheet" href="css/effects.css">
 </head>
 <body>
@@ -22,7 +23,63 @@
       <div class="tiles" id="starters" role="group" aria-label="始動技"></div>
     </header>
 
-    <main>
+    <main class="workspace">
+      <div class="entry-column">
+        <button class="button open-entry" id="open-entry" type="button">コンボを登録</button>
+        <section class="entry" id="entry" aria-labelledby="entry-title">
+          <form class="entry-form" id="entry-form">
+            <div class="entry-head">
+              <h2 id="entry-title" tabindex="-1">コンボを登録</h2>
+              <div class="controls" id="entry-controls" role="group" aria-label="操作タイプ"></div>
+            </div>
+
+            <label class="field-label" for="step-input">次の手順(コマンド、技名、ディレイ3F など)</label>
+            <div class="step-row">
+              <input id="step-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+              <button class="add-button" id="step-add" type="button">追加</button>
+            </div>
+            <p class="step-hint" id="step-hint" role="status"></p>
+            <div class="suggestions" id="step-suggestions" role="group" aria-label="技の候補"></div>
+            <div class="pad" id="step-pad" role="group" aria-label="入力ボタン"></div>
+            <div class="erase-row">
+              <button class="key erase" id="erase-unit" type="button">ひとつ消す</button>
+              <button class="key erase" id="erase-all" type="button">入力を全部消す</button>
+            </div>
+
+            <ol class="entry-steps" id="entry-steps" aria-label="入力した手順"></ol>
+            <p class="entry-note" id="entry-starter"></p>
+
+            <div class="fields">
+              <label class="field">位置(必須)<select name="position" required><option value="">選ぶ</option></select></label>
+              <label class="field">ヒット状況<select name="hit"><option value="">未記入</option></select></label>
+              <label class="field">ダメージ<input name="damage" type="number" inputmode="numeric" min="0" step="1"></label>
+              <label class="field">D消費(本)<input name="drive" type="number" inputmode="decimal" min="0" max="6" step="0.5"></label>
+              <label class="field">SA消費(本)<input name="sa" type="number" inputmode="numeric" min="0" max="3" step="1"></label>
+              <label class="field">終了後有利F<input name="advantage" type="number" step="1"></label>
+              <label class="field">習得度<select name="mastery">
+                <option value="">未記入</option>
+                <option value="1">1/5</option>
+                <option value="2">2/5</option>
+                <option value="3">3/5</option>
+                <option value="4">4/5</option>
+                <option value="5">5/5</option>
+              </select></label>
+              <label class="field">対応バージョン<input name="version" type="text"></label>
+              <label class="field field-wide">出典URL<input name="source" type="url" inputmode="url" placeholder="https://"></label>
+              <label class="field field-wide">メモ<textarea name="memo" rows="2"></textarea></label>
+            </div>
+            <p class="entry-note">D・SA消費が空欄のコンボは、ゲージで絞り込むと表示されません。</p>
+
+            <div class="entry-actions">
+              <button class="text-button" id="entry-cancel" type="button">閉じる</button>
+              <button class="button button-large" id="entry-submit" type="submit">コンボを登録</button>
+            </div>
+            <p class="entry-status" id="entry-status" role="status"></p>
+          </form>
+        </section>
+      </div>
+
+      <div class="list-column">
       <div class="toolbar">
         <div class="filters">
           <label class="filter">位置
@@ -64,8 +121,19 @@
         <button class="button" id="reset" type="button">絞り込みを解除</button>
       </div>
 
-      <p class="notice">表示しているのは動作確認用の見本です。手順とダメージは各カードの出典の記載、習得度は仮の値です。</p>
+      <div class="empty" id="first-use" hidden>
+        <p>まだコンボがありません。登録するか、見本を読み込んで試してください。</p>
+        <button class="button" id="add-samples" type="button">見本12件を読み込む</button>
+      </div>
+
+      <p class="notice">登録したコンボは、この端末のこのブラウザだけに保存されます。</p>
+      </div>
     </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden>
+    <span id="toast-message"></span>
+    <button class="text-button" id="toast-undo" type="button">元に戻す</button>
   </div>
   <script type="module" src="js/main.js"></script>
 </body>

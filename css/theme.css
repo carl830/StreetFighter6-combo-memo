@@ -33,6 +33,13 @@
   --button-bg: #f0f0f0;
   --button-text: #05050d;
 
+  /* 登録欄 */
+  --entry-bg: #120d26;
+  --entry-border-from: #a93bff;
+  --entry-border-to: #4a2bb8;
+  --entry-line: #382f63;     /* 手順の区切り線 */
+  --error: #ff9a8a;
+
   /* 始動技ボタン(未選択のとき) */
   --tile-from: #6d6d78;
   --tile-to: #2a2a33;

@@ -1,0 +1,82 @@
+/* ==========================================================
+   登録欄の形と配置
+   幅1200px以上では一覧の右に常に出す。それより狭い画面では、
+   「コンボを登録」を押したときだけ一覧の上に開く。
+   ========================================================== */
+.workspace { display: flex; flex-direction: column; margin-top: 14px; }
+.list-column { min-width: 0; }
+.entry { display: none; padding: 3px; background: linear-gradient(180deg, var(--entry-border-from), var(--entry-border-to)); scroll-margin-top: 12px; }
+.entry.open { display: block; }
+.open-entry { width: 100%; }
+.entry, .entry-form { clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
+.entry-form { padding: 18px 16px 20px; background: var(--entry-bg); }
+.entry-form p { margin: 0; }
+
+.entry-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.entry-head h2 { margin: 0; font-size: 24px; font-weight: 900; line-height: 1.2; outline: none; }
+.controls { display: flex; gap: 4px; }
+.control-button { height: 44px; padding: 0 14px; border: 0; font-size: 14px; font-weight: 900; }
+
+/* 手順 */
+.entry-steps { list-style: none; margin: 14px 0 0; padding: 0; }
+.entry-step { display: flex; align-items: center; min-height: 44px; border-top: 1px solid var(--entry-line); font-size: 16px; font-weight: 700; line-height: 1.3; }
+.entry-step .step-name { flex: 1; min-width: 0; }
+.entry-step .step-command { margin: 0 4px 0 8px; font-size: 15px; }
+.icon-button { flex: none; width: 34px; height: 44px; padding: 8px; border: 0; background: transparent; color: var(--text-sub); }
+.icon-button .icon { width: 18px; height: 18px; stroke-width: 2.4; }
+.icon-button:disabled { opacity: 0.25; cursor: default; }
+.entry-form .entry-note { margin: 6px 0 12px; font-size: 13px; line-height: 1.6; color: var(--text-weak); }
+
+.field-label, .field { font-size: 13px; font-weight: 700; color: var(--text-sub); }
+.step-row { display: flex; gap: 8px; margin-top: 4px; }
+#step-input { flex: 1; min-width: 0; height: 52px; padding: 0 14px; border: 0; border-radius: 0; background: var(--button-bg); color: var(--button-text); font: inherit; font-size: 20px; font-weight: 900; }
+#step-input::placeholder { color: #77738c; opacity: 1; }
+.add-button { height: 52px; padding: 0 20px; border: 0; background: var(--accent); color: var(--button-text); font-size: 16px; font-weight: 900; white-space: nowrap; }
+/* 認識結果と候補は高さを固定し、出入りしても下の入力ボタンが動かないようにする */
+.entry-form .step-hint {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  height: 44px; margin: 6px 0; font-size: 14px; font-weight: 700; line-height: 22px; color: var(--accent); overflow-wrap: anywhere;
+}
+.suggestions { display: flex; gap: 6px; height: 44px; margin-bottom: 8px; overflow-x: auto; scrollbar-width: none; }
+.suggestions::-webkit-scrollbar { display: none; }
+.suggestion { flex: none; height: 44px; padding: 0 12px; border: 1px solid var(--card-border); background: transparent; color: var(--text); font-size: 14px; font-weight: 700; }
+
+.pad { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(0, 1.55fr); gap: 4px; }
+.key { height: 44px; padding: 0; border: 0; background: var(--field-bg); color: var(--text); font-size: 17px; font-weight: 900; touch-action: manipulation; }
+.key-long { font-size: 13px; }
+.erase-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; }
+.erase { font-size: 14px; }
+.erase:disabled { opacity: 0.4; cursor: default; }
+
+/* 各項目 */
+.fields { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.field { grid-column: span 2; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; }
+.field:nth-child(-n+2) { grid-column: span 3; }
+.field-wide { grid-column: 1 / -1; }
+.field :is(input, select, textarea) { width: 100%; height: 44px; padding: 0 10px; border: 0; border-radius: 0; background: var(--field-bg); color: var(--text); font: inherit; font-size: 16px; }
+.field textarea { height: auto; padding: 10px; line-height: 1.6; resize: vertical; }
+.field option { background: var(--field-bg); }
+
+.entry-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.button-large { height: 56px; padding: 0 28px; font-size: 18px; }
+.entry-form .entry-status:not(:empty) { margin-top: 12px; font-size: 14px; font-weight: 700; line-height: 1.6; }
+.entry-status.error { color: var(--error); }
+
+@media (min-width: 900px) and (max-width: 1199px) {
+  .open-entry { width: auto; padding: 0 28px; margin-bottom: 14px; }
+  .entry { margin-bottom: 14px; }
+}
+
+@media (min-width: 1200px) {
+  .workspace { flex-direction: row-reverse; align-items: flex-start; gap: 28px; margin-top: 28px; }
+  .list-column { flex: 1; }
+  .entry-column { flex: 0 0 440px; }
+  .entry { display: block; }
+  .entry-form { padding: 22px 24px 24px; }
+  /* PCは横に送りにくいので、候補を2段に折り返す */
+  .suggestions { flex-wrap: wrap; align-content: flex-start; height: 74px; overflow: hidden; }
+  .suggestion { height: 34px; padding: 0 8px; font-size: 13px; }
+  .open-entry { display: none; }
+  /* 右側に常に出ているので「閉じる」は不要。編集中だけ「編集をやめる」を出す */
+  .entry-form:not(.editing) #entry-cancel { visibility: hidden; }
+}

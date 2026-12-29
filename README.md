@@ -4,8 +4,8 @@
 
 ## 進み具合
 
-- [x] 一覧・絞り込み・並び替え(見本データで表示)
-- [ ] 登録・編集・お気に入り
+- [x] 一覧・絞り込み・並び替え
+- [x] 登録・編集・お気に入り(この端末のブラウザに保存)
 - [ ] ログインと自動同期
 
 ## どのファイルを変えればよいか
@@ -15,13 +15,16 @@
 | 背景・文字・ボタンの色、書体 | `css/theme.css` |
 | ボタンを選んだときの動き、画面を開いたときの動き | `css/effects.css` |
 | 大きさ、形、配置 | `css/layout.css` |
-| 技名とコマンド | `js/characters/terry.js` |
+| 登録欄の形、配置 | `css/entry.css` |
+| 技名とコマンド | テリーは`js/characters/terry.js`、全キャラ共通は`js/characters/common.js` |
 | 「中央」「パニカン」などの言葉 | `js/labels.js` |
+| コマンドや技名の読み取り方 | `js/notation.js` |
+| 登録欄の動き、入力ボタンの並び | `js/entry-form.js` |
 | 絞り込みと並び替えの条件 | `js/filter.js` |
 | カードに出す内容 | `js/card.js` |
 | 見本データ | `js/data/sample-combos.js` |
-| データの読み込み元 | `js/store.js` |
-| 画面の組み立てとボタンの処理 | `index.html`、`js/main.js` |
+| データの保存先 | `js/store.js` |
+| 画面の組み立てとボタンの処理 | `index.html`、`js/main.js`、`js/dom.js` |
 
 ## 手元で開く
 

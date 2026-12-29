@@ -1,4 +1,5 @@
 // 絞り込みと並び替えの計算。画面には触れない。
+import { starterOf } from './notation.js';
 
 export const NO_FILTER = { starter: '', position: '', hit: '', drive: '', sa: '' };
 
@@ -7,7 +8,7 @@ const withinGauge = (used, limit) => limit === '' || (used !== null && used <= N
 
 export function filterCombos(combos, filter) {
   return combos.filter((c) =>
-    (!filter.starter || c.starter === filter.starter) &&
+    (!filter.starter || starterOf(c.steps) === filter.starter) &&
     (!filter.position || c.position === filter.position) &&
     (!filter.hit || c.hit === filter.hit) &&
     withinGauge(c.drive, filter.drive) &&
@@ -26,4 +27,6 @@ const COMPARE = {
   mastery: descending('mastery'),
 };
 
-export const sortCombos = (combos, sort) => [...combos].sort(COMPARE[sort]);
+// お気に入りは、どの並び順でも先頭に集める
+export const sortCombos = (combos, sort) =>
+  [...combos].sort((a, b) => Number(b.favorite) - Number(a.favorite) || COMPARE[sort](a, b));

@@ -6,6 +6,14 @@ import { move, normals, system } from './common.js';
 export default {
   id: 'terry',
   title: 'TERRY',
+
+  // 派生技。左の技の直後に、そのボタンを入れると右の技になる
+  followUps: {
+    passingSway: { MP: 'jumpLariat', MK: 'jumpKnee' },
+    sa2: { PP: 'twinGeyser' },
+    twinGeyser: { PP: 'tripleGeyser' },
+  },
+
   moves: {
     ...normals,
 
@@ -15,6 +23,8 @@ export default {
     powerShoot: move('パワーシュート', 'MP・HK'),
     powerDunk: move('パワーダンク', 'MP・HK・HK'),
     passingSway: move('パッシングスウェー', 'MP・MK'),
+    jumpLariat: move('ジャンプラリアットパンチ', '派生MP', ['ジャンプラリアット']),
+    jumpKnee: move('ジャンプニーアタック', '派生MK', ['ジャンプニー']),
     fireKick: move('ファイヤーキック', '↓MK・↓HK', ['ファイアーキック', 'ファイアキック', 'しゃがみ中K・↓強K']),
 
     // 必殺技

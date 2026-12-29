@@ -32,14 +32,21 @@
 #step-input { flex: 1; min-width: 0; height: 52px; padding: 0 14px; border: 0; border-radius: 0; background: var(--button-bg); color: var(--button-text); font: inherit; font-size: 20px; font-weight: 900; }
 #step-input::placeholder { color: #77738c; opacity: 1; }
 .add-button { height: 52px; padding: 0 20px; border: 0; background: var(--accent); color: var(--button-text); font-size: 16px; font-weight: 900; white-space: nowrap; }
-.entry-form .step-hint { min-height: 24px; margin: 6px 0; font-size: 15px; font-weight: 700; line-height: 1.6; color: var(--accent); overflow-wrap: anywhere; }
-.suggestions { display: flex; flex-wrap: wrap; gap: 6px; }
-.suggestions:not(:empty) { margin-bottom: 8px; }
-.suggestion { min-height: 40px; padding: 0 12px; border: 1px solid var(--card-border); background: transparent; color: var(--text); font-size: 14px; font-weight: 700; }
+/* 認識結果と候補は高さを固定し、出入りしても下の入力ボタンが動かないようにする */
+.entry-form .step-hint {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  height: 44px; margin: 6px 0; font-size: 14px; font-weight: 700; line-height: 22px; color: var(--accent); overflow-wrap: anywhere;
+}
+.suggestions { display: flex; gap: 6px; height: 44px; margin-bottom: 8px; overflow-x: auto; scrollbar-width: none; }
+.suggestions::-webkit-scrollbar { display: none; }
+.suggestion { flex: none; height: 44px; padding: 0 12px; border: 1px solid var(--card-border); background: transparent; color: var(--text); font-size: 14px; font-weight: 700; }
 
 .pad { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(0, 1.55fr); gap: 4px; }
 .key { height: 44px; padding: 0; border: 0; background: var(--field-bg); color: var(--text); font-size: 17px; font-weight: 900; touch-action: manipulation; }
 .key-long { font-size: 13px; }
+.erase-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; }
+.erase { font-size: 14px; }
+.erase:disabled { opacity: 0.4; cursor: default; }
 
 /* 各項目 */
 .fields { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
@@ -66,6 +73,9 @@
   .entry-column { flex: 0 0 440px; }
   .entry { display: block; }
   .entry-form { padding: 22px 24px 24px; }
+  /* PCは横に送りにくいので、候補を2段に折り返す */
+  .suggestions { flex-wrap: wrap; align-content: flex-start; height: 74px; overflow: hidden; }
+  .suggestion { height: 34px; padding: 0 8px; font-size: 13px; }
   .open-entry { display: none; }
   /* 右側に常に出ているので「閉じる」は不要。編集中だけ「編集をやめる」を出す */
   .entry-form:not(.editing) #entry-cancel { visibility: hidden; }

@@ -29,6 +29,22 @@ function commandVariants(command) {
   ];
 }
 
+// ディレイを除いた、最後の技のキー
+const lastMove = (steps) => steps.filter((step) => !('delay' in step)).at(-1)?.move;
+
+// 入力欄の末尾から「ひとまとまり」を消す。
+// 方向(→↓↘)、ボタン(HP)、ディレイ(ディレイ3F)、技名は、それぞれ1回で消える。
+const LAST_UNITS = [
+  /(?:ディレイ\d*F?|\d+F|SA\d?|D[IR]|CR|PP|KK|[LMH][PK]|SP|AUTO)$/i,
+  /[↖↑↗←→↙↓↘1-9]+$/,
+  /[^↖↑↗←→↙↓↘>＞+・\s]+$/,
+];
+export function eraseLastUnit(text) {
+  const rest = text.replace(/[>＞+・\s]+$/, '');
+  const unit = LAST_UNITS.find((pattern) => pattern.test(rest));
+  return unit ? rest.replace(unit, '').trimEnd() : '';
+}
+
 export function createNotation(character) {
   const byName = new Map();
   const byCommand = new Map();
@@ -47,14 +63,23 @@ export function createNotation(character) {
     return commandVariants(toCommand(text)).map((c) => byCommand.get(c)).find(Boolean);
   }
 
-  // 手順1つを読む
-  function parseOne(text, control) {
+  const followUp = (previous, text) => character.followUps?.[previous]?.[clean(text)];
+
+  // 手順1つを読む。previous は直前の技のキー(派生技の判定に使う)
+  function parseOne(text, control, previous) {
     const plain = clean(text);
+    if (control === 'classic') {
+      if (followUp(previous, text)) return [{ move: followUp(previous, text) }];
+      // 「MP・MK・MP」のように、元の技から派生までを続けて書いた場合
+      const [, base, last] = plain.match(/^(.+)・(.+)$/) ?? [];
+      const baseMove = base && findMove(base, control);
+      if (followUp(baseMove, last ?? '')) return [{ move: baseMove }, { move: followUp(baseMove, last) }];
+    }
     const delay = plain.match(/^(?:ディレイ)?(\d{1,3})F$|^ディレイ(\d{0,3})$/);
     if (delay) return [{ delay: Number(delay[1] ?? delay[2]) || null }];
 
     if (plain.startsWith('遅らせ') && plain.length > 3) {
-      return [{ delay: null }, ...parseOne(plain.slice(3), control)];
+      return [{ delay: null }, ...parseOne(plain.slice(3), control, previous)];
     }
     if (findMove(text, control)) return [{ move: findMove(text, control) }];
 
@@ -66,9 +91,17 @@ export function createNotation(character) {
   }
 
   return {
-    // 「>」でつないだ手順は、まとめて読む
-    parse: (text, control) => text.split(/[>＞\n]/).filter((part) => part.trim())
-      .flatMap((part) => parseOne(part, control)),
+    // 「>」でつないだ手順は、まとめて読む。before は、すでに入力済みの手順
+    parse(text, control, before = []) {
+      const steps = [];
+      for (const part of text.split(/[>＞\n]/)) {
+        if (part.trim()) steps.push(...parseOne(part, control, lastMove([...before, ...steps])));
+      }
+      return steps;
+    },
+
+    // 直前の技から出せる派生技のキー
+    followUpsOf: (steps) => Object.values(character.followUps?.[lastMove(steps)] ?? {}),
 
     // 入力の途中で出す候補
     suggest(text, control, limit = 5) {
@@ -77,7 +110,7 @@ export function createNotation(character) {
       const longName = expandName(text);
       const command = toCommand(text);
       return Object.entries(character.moves).filter(([, m]) =>
-        clean(m.name).includes(name) || clean(m.name).includes(longName) ||
+        [m.name, ...m.aliases].some((n) => clean(n).includes(name) || clean(n).includes(longName)) ||
         (control === 'classic' && clean(m.commands.classic).startsWith(command)),
       ).slice(0, limit).map(([key]) => key);
     },

@@ -1,7 +1,7 @@
 // 登録欄。手順の入力、各項目の入力、編集時の読み込みを受け持つ。
 import { el, icon } from './dom.js';
 import { CONTROLS, HITS, POSITIONS } from './labels.js';
-import { createNotation, describeStep, starterName, starterOf } from './notation.js';
+import { createNotation, describeStep, eraseLastUnit, starterName, starterOf } from './notation.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -9,13 +9,13 @@ const $ = (id) => document.getElementById(id);
 const PADS = {
   classic: [
     '↖', '↑', '↗', 'LP', 'MP', 'HP', 'ディレイ',
-    '←', ['J', 'ジャンプ'], '→', 'LK', 'MK', 'HK', ['ラッシュ', 'キャンセルラッシュ'],
-    '↙', '↓', '↘', 'PP', 'KK', ['DI', 'ドライブインパクト'], ['1字消す', 'erase'],
+    '←', ['J', 'ジャンプ'], '→', 'LK', 'MK', 'HK', 'DR',
+    '↙', '↓', '↘', 'PP', 'KK', 'DI', 'CR',
   ],
   modern: [
     '↖', '↑', '↗', '弱', '中', '強', 'ディレイ',
-    '←', ['J', 'ジャンプ'], '→', 'SP', 'AUTO', '+', ['ラッシュ', 'キャンセルラッシュ'],
-    '↙', '↓', '↘', 'SA', '投げ', ['DI', 'ドライブインパクト'], ['1字消す', 'erase'],
+    '←', ['J', 'ジャンプ'], '→', 'SP', 'AUTO', '+', 'DR',
+    '↙', '↓', '↘', 'SA', '投げ', 'DI', 'CR',
   ],
 };
 
@@ -55,6 +55,7 @@ export function createEntryForm({ character, onSave, onClose }) {
     $('entry-starter').textContent = starter
       ? `始動技: ${starterName(starter, character)}(最初の手順から自動で決まります)`
       : '最初に入れた技が始動技になります。';
+    renderHint();   // 派生技の読み取りと候補は、直前の手順で変わる
   }
 
   function addSteps(newSteps) {
@@ -62,22 +63,22 @@ export function createEntryForm({ character, onSave, onClose }) {
     input.value = '';
     show('');
     renderSteps();
-    renderHint();
   }
 
   function renderHint() {
-    const found = notation.parse(input.value, control);
+    const found = notation.parse(input.value, control, steps);
     const describe = (step) => {
       const { name, command } = describeStep(step, control, character);
       return command ? `${name} ${command}` : name;
     };
     const unknown = found.filter((step) => 'text' in step);
     $('step-hint').textContent = !found.length ? ''
-      : unknown.length ? `「${unknown[0].text}」は技の一覧にありません。書いたまま追加できます。`
+      : unknown.length ? `「${unknown[0].text}」は一覧にない技です。このまま追加できます。`
       : `${found.map(describe).join(' > ')} と認識しました`;
 
     const exact = found.length === 1 ? found[0].move : null;
-    $('step-suggestions').replaceChildren(...notation.suggest(input.value, control)
+    const keys = input.value.trim() ? notation.suggest(input.value, control) : notation.followUpsOf(steps);
+    $('step-suggestions').replaceChildren(...keys
       .filter((key) => key !== exact)
       .map((key) => {
         const button = el('button', 'suggestion', character.moves[key].name);
@@ -85,18 +86,29 @@ export function createEntryForm({ character, onSave, onClose }) {
         button.addEventListener('click', () => { addSteps([{ move: key }]); });
         return button;
       }));
+
+    $('erase-unit').textContent = input.value || !steps.length ? 'ひとつ消す' : '直前の手順を消す';
+    $('erase-unit').disabled = !input.value && !steps.length;
+    $('erase-all').disabled = !input.value;
   }
 
-  const addTyped = () => addSteps(notation.parse(input.value, control));
+  const addTyped = () => addSteps(notation.parse(input.value, control, steps));
+
+  // 入力欄に文字があれば末尾のひとまとまりを、なければ直前に追加した手順を消す
+  function eraseUnit() {
+    if (input.value) input.value = eraseLastUnit(input.value);
+    else steps.pop();
+    renderSteps();
+  }
 
   function renderPad() {
     $('step-pad').replaceChildren(...PADS[control].map((entry) => {
       const [label, text] = Array.isArray(entry) ? entry : [entry, entry];
       const button = el('button', label.length > 2 ? 'key key-long' : 'key', label);
       button.type = 'button';
-      if (text !== label && text !== 'erase') button.setAttribute('aria-label', text);
+      if (text !== label) button.setAttribute('aria-label', text);
       button.addEventListener('click', () => {
-        input.value = text === 'erase' ? input.value.slice(0, -1) : input.value + text;
+        input.value += text;
         renderHint();
       });
       return button;
@@ -112,7 +124,6 @@ export function createEntryForm({ character, onSave, onClose }) {
     input.placeholder = control === 'classic' ? '→↓↘HP' : '強ライジングタックル';
     renderPad();
     renderSteps();
-    renderHint();
   }
 
   // --- 各項目 ---
@@ -198,6 +209,8 @@ export function createEntryForm({ character, onSave, onClose }) {
     addTyped();
   });
   $('step-add').addEventListener('click', addTyped);
+  $('erase-unit').addEventListener('click', eraseUnit);
+  $('erase-all').addEventListener('click', () => { input.value = ''; renderHint(); });
   form.addEventListener('submit', submit);
   $('entry-cancel').addEventListener('click', () => { start(); onClose(); });
   start();

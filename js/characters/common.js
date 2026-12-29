@@ -25,9 +25,9 @@ export const normals = {
 };
 
 export const system = {
-  driveImpact: move('ドライブインパクト', 'HP+HK', ['DI', 'インパクト']),
-  cancelRush: move('キャンセルラッシュ', 'MP+MK', ['CR', 'キャンセルドライブラッシュ', 'ラッシュ', 'DR']),
-  parryRush: move('パリィラッシュ', 'MP+MK・→→', ['PR', '生ラッシュ', 'パリィドライブラッシュ']),
+  driveImpact: move('DI', 'HP+HK', ['ドライブインパクト', 'インパクト']),
+  parryRush: move('DR', 'MP+MK・→→', ['ドライブラッシュ', 'ラッシュ', 'パリィラッシュ', 'パリィドライブラッシュ', '生ラッシュ']),
+  cancelRush: move('CR', 'MP+MK', ['キャンセルラッシュ', 'キャンセルドライブラッシュ']),
   throwForward: move('前投げ', 'LP+LK'),
   throwBack: move('後ろ投げ', '←LP+LK'),
   dashForward: move('前ステップ', '→→', ['前ステ', 'ダッシュ']),

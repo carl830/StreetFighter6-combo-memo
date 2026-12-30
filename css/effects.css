@@ -48,10 +48,11 @@
 @keyframes slam { from { transform: translateX(-40px) skewX(-14deg); opacity: 0; } to { transform: none; opacity: 1; } }
 .title-paint { animation: wipe 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .title-name  { animation: slam 0.35s 0.25s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+.portrait { animation: slam 0.35s 0.35s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
 .card        { animation: slam 0.28s cubic-bezier(0.2, 0.9, 0.3, 1); }
 
 /* 端末で「視差効果を減らす」を設定しているときは動かさない */
 @media (prefers-reduced-motion: reduce) {
-  .title-paint, .title-name, .card { animation: none; }
+  .title-paint, .title-name, .portrait, .card { animation: none; }
   .tile-paint { transition: none; }
 }

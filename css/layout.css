@@ -47,8 +47,12 @@ a { color: inherit; }
 
 .page { max-width: 1360px; margin: 0 auto; padding: 16px 16px 40px; }
 
+/* --- 同期の状態とログイン --- */
+.account { position: relative; z-index: 1; display: flex; justify-content: flex-end; align-items: center; gap: 4px; height: 44px; margin: -12px -10px 0 0; font-size: 13px; font-weight: 700; color: var(--text-sub); }
+.account .text-button { color: var(--text); }
+
 /* --- 見出し --- */
-.title { position: relative; height: 104px; }
+.title { position: relative; height: 104px; max-width: 358px; }
 .title-paint { position: absolute; left: -40px; top: -14px; width: 470px; height: 136px; max-width: none; }
 .title-name {
   position: absolute; left: 0; top: 0; margin: 0;
@@ -154,7 +158,7 @@ a { color: inherit; }
 @media (min-width: 900px) {
   .page { padding: 32px 24px 48px; }
   .header { display: flex; align-items: center; gap: 56px; }
-  .title { flex: 0 0 420px; height: 150px; }
+  .title { flex: 0 0 420px; max-width: none; height: 150px; }
   .title-paint { left: -70px; top: -12px; width: 640px; height: 185px; }
   .title-name { top: 6px; font-size: 136px; letter-spacing: 2px; }
   .tiles { flex: 1; min-width: 0; flex-wrap: wrap; row-gap: 8px; margin: 0; padding: 0 10px 0 0; overflow: visible; }

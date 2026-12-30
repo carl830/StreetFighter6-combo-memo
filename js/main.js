@@ -5,6 +5,7 @@ import { NO_FILTER, filterCombos, sortCombos } from './filter.js';
 import { HITS, POSITIONS, SORTS } from './labels.js';
 import { createEntryForm } from './entry-form.js';
 import { starterName, starterOf } from './notation.js';
+import { createPortrait } from './portrait.js';
 import { addSamples, deleteCombo, loadCombos, saveCombo, signIn, signOut, startSync } from './store.js';
 
 const $ = (id) => document.getElementById(id);
@@ -192,10 +193,7 @@ const form = createEntryForm({
 });
 
 $('character-name').textContent = character.title;
-if (character.portrait) {
-  $('character-portrait').src = character.portrait;
-  $('character-portrait').hidden = false;
-}
+createPortrait({ character, onMessage: toast });
 createSortButtons();
 setUpFilters();
 $('open-entry').addEventListener('click', () => { openEntry(); $('step-input').focus({ preventScroll: true }); });

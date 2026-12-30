@@ -1,11 +1,12 @@
 // 名前の横のキャラの絵。表示、画像の読み込み、位置と大きさの調整を受け持つ。
-// 選んだ画像はこの端末のブラウザだけに保存し、公開ページやGitHubには送らない。
+// 選んだ画像はこの端末のブラウザに保存し、ログイン中は store.js を通して自分の同期先にも送る。
+// 公開ページやGitHubには送らない。
 const $ = (id) => document.getElementById(id);
 
 const FRAME_RATIO = 300 / 230;     // 枠の縦横比(css/portrait.css の .portrait と合わせる)
 const MAX_SIDE = 900;              // 保存する画像の長い辺(px)
 const MAX_LENGTH = 700_000;        // 保存する文字数の上限。同期先の1件の上限(1MB)に収めるため
-const DRAWN = { image: null, isCutout: true, zoom: 0.8, x: 0, y: 0, flip: false };
+const NO_IMAGE = { image: null, isCutout: true, zoom: 1, x: 0, y: 0, flip: false };
 
 function loadImage(url) {
   return new Promise((resolve, reject) => {
@@ -81,7 +82,7 @@ async function readFile(file) {
   }
 }
 
-export function createPortrait({ character, onMessage }) {
+export function createPortrait({ character, onMessage, onSave }) {
   const key = `sf6-combo-memo:portrait:${character.id}`;
   const frame = $('portrait');
   const image = $('portrait-image');
@@ -91,27 +92,32 @@ export function createPortrait({ character, onMessage }) {
 
   function load() {
     try {
-      return JSON.parse(localStorage.getItem(key)) ?? DRAWN;
+      return JSON.parse(localStorage.getItem(key)) ?? NO_IMAGE;
     } catch {
-      return DRAWN;
+      return NO_IMAGE;
     }
   }
 
   function show() {
-    const source = settings.image ?? character.portrait;
-    frame.hidden = !source;
-    if (source && image.getAttribute('src') !== source) image.src = source;
+    const hasImage = Boolean(settings.image);
+    frame.hidden = !hasImage;
+    $('portrait-open').hidden = !hasImage;
+    if (!hasImage) image.removeAttribute('src');
+    else if (image.getAttribute('src') !== settings.image) image.src = settings.image;
     for (const name of ['zoom', 'x', 'y']) {
       frame.style.setProperty(`--${name}`, settings[name]);
       sliders[name].value = settings[name];
+      sliders[name].disabled = !hasImage;
     }
     frame.style.setProperty('--flip', settings.flip ? -1 : 1);
-    frame.classList.toggle('cutout', Boolean(settings.image) && settings.isCutout);
-    frame.classList.toggle('photo', Boolean(settings.image) && !settings.isCutout);
+    frame.classList.toggle('cutout', hasImage && settings.isCutout);
+    frame.classList.toggle('photo', hasImage && !settings.isCutout);
     $('portrait-flip').checked = settings.flip;
     $('portrait-blur').checked = !settings.isCutout;
-    $('portrait-blur').disabled = !settings.image;
-    $('portrait-reset').hidden = !settings.image;
+    $('portrait-flip').disabled = !hasImage;
+    $('portrait-blur').disabled = !hasImage;
+    $('portrait-reset').hidden = !hasImage;
+    $('portrait-save').disabled = !hasImage && !saved.image;
   }
 
   function change(values) {
@@ -134,16 +140,36 @@ export function createPortrait({ character, onMessage }) {
   }
 
   function save() {
+    const next = { ...settings, updatedAt: Date.now() };
     try {
-      localStorage.setItem(key, JSON.stringify(settings));
+      localStorage.setItem(key, JSON.stringify(next));
     } catch {
       onMessage('絵を保存できませんでした。ブラウザの設定で、このサイトのデータ保存が止められていないか、空き容量があるか確認してください。');
       return;
     }
-    saved = settings;
+    saved = next;
     close();
-    onMessage('キャラの絵を保存しました。');
+    onSave(setting);
+    onMessage(saved.image ? 'キャラの絵を保存しました。' : 'キャラの絵を外しました。');
   }
+
+  // 同期で使う窓口。get は保存した内容(まだなければ null)、apply は別の端末で保存された内容の反映
+  const setting = {
+    name: `portrait-${character.id}`,
+    get: () => (saved.updatedAt ? saved : null),
+    apply(data) {
+      saved = data;
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+      } catch {
+        // 端末に控えを残せなくても、同期先から届いた絵は表示できる
+      }
+      if (!document.body.classList.contains('portrait-editing')) {
+        settings = saved;
+        show();
+      }
+    },
+  };
 
   const limit = (name, value) => Math.min(Number(sliders[name].max), Math.max(Number(sliders[name].min), value));
 
@@ -182,11 +208,12 @@ export function createPortrait({ character, onMessage }) {
   }
   $('portrait-flip').addEventListener('change', (event) => change({ flip: event.target.checked }));
   $('portrait-blur').addEventListener('change', (event) => change({ isCutout: !event.target.checked }));
-  $('portrait-reset').addEventListener('click', () => { settings = DRAWN; show(); });
+  $('portrait-reset').addEventListener('click', () => { settings = NO_IMAGE; show(); });
   $('portrait-cancel').addEventListener('click', close);
   $('portrait-save').addEventListener('click', save);
   $('portrait-open').addEventListener('click', open);
   $('portrait-change').addEventListener('click', open);
   frame.addEventListener('pointerdown', startDrag);
   show();
+  return setting;
 }

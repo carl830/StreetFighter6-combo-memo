@@ -1,10 +1,10 @@
 /* ==========================================================
-   名前の横のキャラの絵と、絵を変える画面
+   名前の横のキャラの絵と、絵を選ぶ画面
    絵の位置と大きさは、枠(.portrait)に対する割合で決まる。
    ========================================================== */
 .portrait {
   position: absolute; right: -37px; bottom: -4px; width: 189px; height: 145px;
-  isolation: isolate;
+  isolation: isolate; pointer-events: none;   /* 上に重なるログインボタンなどを押せるようにする */
   /* 下端を背景になじませる */
   -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent);
   mask-image: linear-gradient(180deg, #000 82%, transparent);
@@ -40,7 +40,7 @@
   background: radial-gradient(closest-side, transparent 45%, var(--portrait-tint));
 }
 
-/* --- 絵を変える画面(下に出る) --- */
+/* --- 絵を選ぶ画面(下に出る) --- */
 .portrait-editor {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 9;
   max-height: 60vh; overflow-y: auto; padding: 16px 16px 20px;
@@ -59,8 +59,10 @@
 .portrait-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; margin-top: 8px; }
 .portrait-actions #portrait-reset { margin-right: auto; margin-left: -10px; }
 
+.portrait-actions .button:disabled { opacity: 0.4; cursor: default; }
+
 /* 編集中は、絵を直接つかんで動かせる */
-.portrait-editing .portrait { touch-action: none; cursor: grab; outline: 1px dashed var(--text-sub); }
+.portrait-editing .portrait { pointer-events: auto; touch-action: none; cursor: grab; outline: 1px dashed var(--text-sub); }
 .portrait-editing .portrait-open { display: none; }
 .portrait-editing .title-name { pointer-events: none; }
 

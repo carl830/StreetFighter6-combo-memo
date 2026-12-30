@@ -1,5 +1,5 @@
-// Firebaseとのやり取り。Googleログインと、コンボの同期を受け持つ。
-// 保存先は users/(ログインした人のID)/combos/(コンボのID)。
+// Firebaseとのやり取り。Googleログインと、コンボ・設定の同期を受け持つ。
+// 保存先は users/(ログインした人のID)/ の下の combos/(コンボのID) と settings/(設定の名前)。
 const VERSION = '13.5.1';
 const load = (name) => import(`https://www.gstatic.com/firebasejs/${VERSION}/firebase-${name}.js`);
 const BATCH_LIMIT = 400;   // まとめて送れる件数の上限(500)より少なめにする
@@ -35,7 +35,7 @@ export async function connect(config, onSession) {
   };
 }
 
-function openSession({ collection, doc, onSnapshot, writeBatch }, db, uid) {
+function openSession({ collection, doc, onSnapshot, setDoc, writeBatch }, db, uid) {
   const combosRef = collection(db, 'users', uid, 'combos');
   let combos = new Map();
   let handlers = {};
@@ -61,22 +61,22 @@ function openSession({ collection, doc, onSnapshot, writeBatch }, db, uid) {
   }
 
   // 送り終わるのは待たない(電波がないと終わらないため)。失敗したときだけ知らせる
-  function send(changes) {
+  function track(job) {
     sending += 1;
     reportStatus();
-    commit(changes).catch((error) => handlers.onError(error)).finally(() => {
+    job.catch((error) => handlers.onError(error)).finally(() => {
       sending -= 1;
       reportStatus();
     });
   }
 
-  let stop = () => {};
+  const stops = [];
   return {
     // onChange: 中身が変わった / onStatus: 送信待ちの有無 / onReady: 同期先の内容が初めて届いた
     watch(newHandlers) {
       handlers = newHandlers;
       let isReady = false;
-      stop = onSnapshot(combosRef, { includeMetadataChanges: true }, (snapshot) => {
+      stops.push(onSnapshot(combosRef, { includeMetadataChanges: true }, (snapshot) => {
         const next = new Map(snapshot.docs.map((d) => [d.id, d.data()]));
         metadata = snapshot.metadata;
         const changed = !isSame(Object.fromEntries(combos), Object.fromEntries(next));
@@ -87,21 +87,31 @@ function openSession({ collection, doc, onSnapshot, writeBatch }, db, uid) {
           isReady = true;
           handlers.onReady();
         }
-      }, (error) => handlers.onError(error));
+      }, (error) => handlers.onError(error)));
     },
     close() {
-      stop();
+      for (const stop of stops) stop();
       handlers = { onError() {} };   // ログアウト後は何も知らせない
     },
 
     list: () => [...combos.values()],
     save(list) {
       for (const combo of list) combos.set(combo.id, combo);
-      send(list.map((combo) => ({ id: combo.id, combo })));
+      track(commit(list.map((combo) => ({ id: combo.id, combo }))));
     },
     remove(id) {
       combos.delete(id);
-      send([{ id }]);
+      track(commit([{ id }]));
+    },
+
+    // 設定(キャラの絵など)。onData には、届いた内容(なければ undefined)と、同期先で確かめた内容かどうかを渡す
+    watchSetting(name, onData) {
+      stops.push(onSnapshot(doc(db, 'users', uid, 'settings', name), { includeMetadataChanges: true }, (snapshot) => {
+        onData(snapshot.data(), !snapshot.metadata.fromCache);
+      }, (error) => handlers.onError(error)));
+    },
+    saveSetting(name, data) {
+      track(setDoc(doc(db, 'users', uid, 'settings', name), data));
     },
 
     // 端末内のコンボを送り、届いたことを確かめてから戻る。同じコンボがあれば、新しい方を残す

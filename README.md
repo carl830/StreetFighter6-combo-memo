@@ -6,7 +6,7 @@
 
 - [x] 一覧・絞り込み・並び替え
 - [x] 登録・編集・お気に入り(この端末のブラウザに保存)
-- [ ] ログインと自動同期(仕組みは作成済み。Firebaseの接続情報を入れると有効になる)
+- [x] ログインと自動同期(Googleログイン。コンボと、自分で選んだキャラの絵)
 
 ## どのファイルを変えればよいか
 
@@ -16,7 +16,6 @@
 | ボタンを選んだときの動き、画面を開いたときの動き | `css/effects.css` |
 | 大きさ、形、配置 | `css/layout.css` |
 | 登録欄の形、配置 | `css/entry.css` |
-| 名前の横の最初の絵 | `img/portraits/terry.svg`(使う絵の指定は`js/characters/terry.js`) |
 | 自分で選んだ絵の馴染ませ方、置き場所 | `css/portrait.css` |
 | 絵を選ぶ画面の動き | `js/portrait.js` |
 | 技名とコマンド | テリーは`js/characters/terry.js`、全キャラ共通は`js/characters/common.js` |

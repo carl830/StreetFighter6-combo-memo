@@ -25,7 +25,7 @@
         <img class="title-paint" src="img/paint-title.webp" alt="">
         <div class="portrait" id="portrait" hidden><img class="portrait-image" id="portrait-image" alt="" draggable="false"></div>
         <h1 class="title-name" id="character-name">TERRY</h1>
-        <button class="portrait-open" id="portrait-open" type="button" aria-label="キャラの絵を変える"></button>
+        <button class="portrait-open" id="portrait-open" type="button" hidden aria-label="キャラの絵を選ぶ"></button>
       </div>
       <div class="tiles" id="starters" role="group" aria-label="始動技"></div>
     </header>
@@ -134,14 +134,14 @@
       </div>
 
       <p class="notice" id="local-notice">登録したコンボは、この端末のこのブラウザだけに保存されます。</p>
-      <button class="text-button portrait-change" id="portrait-change" type="button">キャラの絵を変える</button>
+      <button class="text-button portrait-change" id="portrait-change" type="button">キャラの絵を選ぶ</button>
       </div>
     </main>
   </div>
 
   <section class="portrait-editor" id="portrait-editor" aria-labelledby="portrait-title" hidden>
-    <h2 id="portrait-title" tabindex="-1">キャラの絵を変える</h2>
-    <p>選んだ画像は、この端末のこのブラウザだけに保存されます。背景が透明な画像がいちばん馴染みます。</p>
+    <h2 id="portrait-title" tabindex="-1">キャラの絵を選ぶ</h2>
+    <p>選んだ画像が公開されることはありません。ログイン中に選ぶと、ほかの端末でも同じ絵になります。背景が透明な画像がいちばん馴染みます。</p>
     <label class="button portrait-pick">画像を選ぶ<input id="portrait-file" type="file" accept="image/*"></label>
     <label class="portrait-slider">大きさ<input id="portrait-zoom" type="range" min="0.3" max="4" step="0.01"></label>
     <label class="portrait-slider">左右<input id="portrait-x" type="range" min="-100" max="100" step="0.5"></label>
@@ -151,9 +151,9 @@
       <label><input id="portrait-blur" type="checkbox">端をぼかす</label>
     </div>
     <div class="portrait-actions">
-      <button class="text-button" id="portrait-reset" type="button">最初の絵に戻す</button>
+      <button class="text-button" id="portrait-reset" type="button">絵を外す</button>
       <button class="text-button" id="portrait-cancel" type="button">やめる</button>
-      <button class="button" id="portrait-save" type="button">この絵にする</button>
+      <button class="button" id="portrait-save" type="button">保存</button>
     </div>
   </section>
 

@@ -6,7 +6,7 @@ import { HITS, POSITIONS, SORTS } from './labels.js';
 import { createEntryForm } from './entry-form.js';
 import { starterName, starterOf } from './notation.js';
 import { createPortrait } from './portrait.js';
-import { addSamples, deleteCombo, loadCombos, saveCombo, signIn, signOut, startSync } from './store.js';
+import { addSamples, deleteCombo, loadCombos, saveCombo, sendSetting, signIn, signOut, startSync } from './store.js';
 
 const $ = (id) => document.getElementById(id);
 const state = { combos: [], filter: { ...NO_FILTER }, sort: 'damage', sync: 'off' };
@@ -193,7 +193,7 @@ const form = createEntryForm({
 });
 
 $('character-name').textContent = character.title;
-createPortrait({ character, onMessage: toast });
+const portrait = createPortrait({ character, onMessage: toast, onSave: sendSetting });
 createSortButtons();
 setUpFilters();
 $('open-entry').addEventListener('click', () => { openEntry(); $('step-input').focus({ preventScroll: true }); });
@@ -206,4 +206,4 @@ $('sync-button').addEventListener('click', async () => {
   }
 });
 await change(async () => {});   // 最初の読み込み
-startSync({ onChange: () => change(async () => {}), onStatus: showSync, onMessage: toast });
+startSync({ settings: [portrait], onChange: () => change(async () => {}), onStatus: showSync, onMessage: toast });

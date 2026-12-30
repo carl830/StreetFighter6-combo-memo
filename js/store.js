@@ -28,6 +28,24 @@ export async function addSamples() {
   current().save(sampleCombos.filter((c) => !ids.has(c.id)));
 }
 
+// 設定(キャラの絵など)を同期先へ送る。端末内への保存は、それぞれの設定の側で行う
+export function sendSetting({ name, get }) {
+  cloud?.saveSetting(name, get());
+}
+
+// 端末と同期先を見比べて、新しい方にそろえる
+function syncSetting(session, setting) {
+  let isChecked = false;   // 端末の内容を送るかどうかは、ログインごとに1回だけ調べる
+  session.watchSetting(setting.name, (remote, isConfirmed) => {
+    const mine = setting.get();
+    const [remoteTime, myTime] = [remote?.updatedAt ?? 0, mine?.updatedAt ?? 0];
+    if (remoteTime > myTime) setting.apply(remote);
+    if (!isConfirmed || isChecked) return;
+    isChecked = true;
+    if (myTime > remoteTime) session.saveSetting(setting.name, mine);
+  });
+}
+
 export const signOut = () => account.signOut();
 
 export async function signIn() {
@@ -52,8 +70,9 @@ function describeError(error) {
 
 // 同期を始める。
 // onChange: 一覧を読み直すとき / onMessage: 利用者に知らせることがあるとき
+// settings: コンボのほかに同期するもの。{ name, get, apply } の一覧
 // onStatus: 状態が変わったとき。off, connecting, signed-out, loading, synced, pending, offline, unavailable
-export async function startSync({ onChange, onStatus, onMessage }) {
+export async function startSync({ settings, onChange, onStatus, onMessage }) {
   local.onOutsideChange(() => { if (!cloud) onChange(); });
   if (!firebaseConfig) {
     onStatus('off');
@@ -96,6 +115,7 @@ export async function startSync({ onChange, onStatus, onMessage }) {
           if (error.code === 'permission-denied') account.signOut();
         },
       });
+      for (const setting of settings) syncSetting(session, setting);
     });
   } catch {
     onStatus('unavailable');

@@ -6,7 +6,6 @@ import { move, normals, system } from './common.js';
 export default {
   id: 'terry',
   title: 'TERRY',
-  portrait: 'img/portraits/terry.svg',   // 名前の横の絵。なければ、この行を消すと名前だけになる
 
   // 派生技。左の技の直後に、そのボタンを入れると右の技になる
   followUps: {

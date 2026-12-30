@@ -192,6 +192,10 @@ const form = createEntryForm({
 });
 
 $('character-name').textContent = character.title;
+if (character.portrait) {
+  $('character-portrait').src = character.portrait;
+  $('character-portrait').hidden = false;
+}
 createSortButtons();
 setUpFilters();
 $('open-entry').addEventListener('click', () => { openEntry(); $('step-input').focus({ preventScroll: true }); });
